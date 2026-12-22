@@ -5,13 +5,15 @@
 <h1 align="center">Usage Bar for Claude</h1>
 
 <p align="center">
-  A tiny macOS menu bar app that shows your Claude plan usage at a glance:<br>
-  the current 5-hour session and the weekly limit.
+  A tiny app for the macOS menu bar and the Windows taskbar that shows your<br>
+  Claude plan usage at a glance: the current 5-hour session and the weekly limit.
 </p>
 
 <p align="center">
   <img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-black">
+  <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4">
   <img alt="Swift" src="https://img.shields.io/badge/Swift-5-orange">
+  <img alt="C#" src="https://img.shields.io/badge/C%23-.NET%208-512BD4">
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-brightgreen">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue">
 </p>
@@ -20,6 +22,8 @@
 > or supported by Anthropic. "Claude" is a trademark of Anthropic.
 
 ---
+
+**Jump to:** [macOS](#what-it-shows) · [Windows](#windows)
 
 ## What it shows
 
@@ -46,7 +50,7 @@ and Launch at Login.
 
 Figures refresh every 30 seconds, after the Mac wakes, and on demand (⌘R in the dropdown).
 
-## Requirements
+## Requirements (macOS)
 
 - macOS 13 Ventura or later (Apple silicon or Intel)
 - Apple's Command Line Tools, to compile it. Install them once with:
@@ -55,7 +59,7 @@ Figures refresh every 30 seconds, after the Mac wakes, and on demand (⌘R in th
   ```
 - A Claude account that you can sign in to at claude.ai (built and tested with a paid plan)
 
-## Install
+## Install on macOS
 
 ```bash
 git clone https://github.com/rustybinary/usage-bar-for-claude.git
@@ -70,7 +74,7 @@ pulling updates.
 There is no prebuilt download: building it yourself means macOS trusts it without
 any "unidentified developer" warning, and you can read every line that runs.
 
-## First run
+## First run (macOS)
 
 1. A **Sign in to Claude** window opens. Sign in exactly as you would on claude.ai.
 2. The window closes by itself once you are in, and the numbers appear in the menu bar.
@@ -83,6 +87,59 @@ choose **Sign In with Session Key…** from the dropdown:
 1. Sign in to claude.ai in your normal browser.
 2. Open Developer Tools → Application (Chrome) or Storage (Safari/Firefox) → Cookies → `https://claude.ai`.
 3. Copy the value of `sessionKey` and paste it into the app.
+
+## Windows
+
+On Windows it sits right in the taskbar, just left of the clock, styled like the clock:
+
+```
+5h  36%  ▬▬▬|──────   resets 11:00 PM         ^  ENG  🔊  7:09 PM
+7d   6%  ▬─|────────   resets Sat 2:30 PM                    30-11-2026
+```
+
+- **5h** the current session, **7d** the weekly limit, each with its % in its colour band
+- when each one **resets**, written the way claude.ai's usage page writes it
+- the **bar** is how much you've used; the **tick** is how much of that 5-hour or 7-day window has passed
+- bar past the tick means you're using it faster than time passes; the panel then estimates
+  **when you'd hit the limit** at this pace
+- it follows the taskbar's light or dark mode and your display scaling
+
+**Click** it for a panel with every limit, its bar, reset time and pace estimate, plus Refresh
+and the usage page. **Right-click** for settings (sign in or out, Start with Windows, Quit). **Drag** it to move
+it along the taskbar; it remembers the spot.
+
+### Requirements (Windows)
+
+- Windows 10 or 11, 64-bit
+- Microsoft Edge WebView2 Runtime. It is built into Windows 11; on Windows 10 the app offers
+  the download link if it is missing.
+
+### Install on Windows
+
+**Option 1: installer (easiest).** Open [Releases](https://github.com/rustybinary/usage-bar-for-claude/releases),
+download `UsageBarForClaude-Setup.exe` and run it. It installs for your Windows account only (no
+admin needed), adds a Start menu entry, can start the app when you sign in, and shows up in
+**Settings → Apps** for uninstalling.
+
+Windows may say **"Windows protected your PC"**, because the app is not signed with a paid
+code-signing certificate. Click **More info → Run anyway**, or build it yourself instead.
+(A portable `UsageBarForClaude-windows-x64.zip` is on the same page if you'd rather not install.)
+
+**Option 2: build it yourself.**
+
+1. Install the .NET 8 SDK once: `winget install Microsoft.DotNet.SDK.8`
+2. Download this repo (**Code → Download ZIP**) and unzip it.
+3. Double-click `windows\build.cmd`. It compiles the app, installs it to
+   `%LOCALAPPDATA%\Programs\UsageBarForClaude` and starts it.
+
+### First run (Windows)
+
+A **Sign in to Claude** window opens. Sign in as you would on claude.ai; the window closes
+by itself and the numbers appear in the taskbar. Right-click it and choose **Start with Windows**
+if you want it there after every restart. The session-key sign-in works the same as on the Mac.
+
+If your taskbar is on the side of the screen (Windows 10), it shows as a small floating card
+just above the clock instead.
 
 ## How it works
 
@@ -108,14 +165,16 @@ usage figures, like opening the Usage page does.
 ## Privacy
 
 - The only network requests go to `claude.ai`. There is no analytics, telemetry or server of any kind.
-- Your sign-in stays on your Mac, in the app's own web data:
-  `~/Library/WebKit/io.github.rustybinary.usage-bar-for-claude`
+- Your sign-in stays on your computer, in the app's own web data:
+  - macOS: `~/Library/WebKit/io.github.rustybinary.usage-bar-for-claude`
+  - Windows: `%LOCALAPPDATA%\UsageBarForClaude\WebView2`
 - The app remembers only your organisation ID (in its preferences) so it can skip a lookup.
 - **Sign Out** in the dropdown deletes the app's cookies and web data.
 
 ## Settings
 
-Edit the constants at the top of [`Sources/App.swift`](Sources/App.swift) and run `bash build.sh` again:
+Edit the constants at the top of [`Sources/App.swift`](Sources/App.swift) (macOS) or in
+[`windows/Settings.cs`](windows/Settings.cs) (Windows, same names in PascalCase) and build again:
 
 | Constant | Default | Meaning |
 |---|---|---|
@@ -137,20 +196,40 @@ fewer requests. Raise `refreshInterval`.
 | `…` for a long time | **Refresh Now**; if it persists, **Sign Out** and sign in again |
 | `xcrun: error` when building | Install the Command Line Tools: `xcode-select --install` |
 | "failed with error -600" at the end of the build | The app was still quitting; run `open ~/Applications/UsageBarForClaude.app` |
+| Windows: it covers part of the taskbar | Drag it to a free spot, or right-click → **Put it back next to the clock** |
+| Windows: "Sign in to Claude" on the taskbar | Click it and sign in |
+| Windows: "Can't refresh" on the taskbar | Click it to see the error, then **Refresh** |
+| Windows: "Windows protected your PC" | **More info → Run anyway**, or build it yourself |
+| Windows: something else | Errors are written to `%LOCALAPPDATA%\UsageBarForClaude\error.log` |
 
 ## Project layout
 
 ```
-Sources/App.swift     menu bar item, dropdown, sign-in, usage requests
-Sources/Entry.swift   app entry point
-Info.plist            app metadata (menu bar only, no Dock icon)
-AppIcon.icns          app icon
-build.sh              compile, sign, install and start
+Sources/App.swift          macOS: menu bar item, dropdown, sign-in, usage requests
+Sources/Entry.swift        macOS: app entry point
+Info.plist                 macOS: app metadata (menu bar only, no Dock icon)
+AppIcon.icns               macOS: app icon
+build.sh                   macOS: compile, sign, install and start
+
+windows/TaskbarWidget.cs   Windows: the display inside the taskbar (numbers, pace bars, dragging)
+windows/UsagePanel.cs      Windows: the panel that opens when you click it
+windows/TrayApp.cs         Windows: runs the app: refreshing, sign-in flow, settings menu
+windows/BrowserForm.cs     Windows: hidden WebView2 that talks to claude.ai
+windows/Usage.cs           Windows: parsing, colours, pace forecast, the usage request
+windows/Ui.cs              Windows: theme, shapes and the session-key dialog
+windows/Native.cs          Windows: the Windows API calls for living in the taskbar
+windows/Settings.cs        Windows: constants, settings file, Start with Windows
+windows/build.cmd          Windows: compile, install and start
+windows/installer.iss      Windows: the installer (Inno Setup)
+.github/workflows/windows.yml   builds the Windows app and installer on GitHub and attaches them to releases
 ```
 
-No Xcode project and no third-party packages: just AppKit, WebKit and ServiceManagement.
+macOS: no Xcode project and no third-party packages, just AppKit, WebKit and ServiceManagement.
+Windows: .NET 8 Windows Forms plus Microsoft's WebView2 package.
 
 ## Uninstall
+
+**macOS**
 
 1. Choose **Quit Usage Bar for Claude** from the dropdown (turn off **Launch at Login** first if you enabled it).
 2. Delete `~/Applications/UsageBarForClaude.app`.
@@ -159,6 +238,15 @@ No Xcode project and no third-party packages: just AppKit, WebKit and ServiceMan
    rm -rf ~/Library/WebKit/io.github.rustybinary.usage-bar-for-claude
    defaults delete io.github.rustybinary.usage-bar-for-claude
    ```
+
+**Windows**
+
+If you used the installer: **Settings → Apps → Installed apps → Usage Bar for Claude → Uninstall**.
+That removes the app, its Start menu entry, "Start with Windows" and its data. Otherwise:
+
+1. Right-click it, untick **Start with Windows** if you enabled it, then choose **Quit Usage Bar for Claude**.
+2. Delete `UsageBarForClaude.exe` (in `%LOCALAPPDATA%\Programs\UsageBarForClaude` if you used `build.cmd`).
+3. Optionally delete its data folder: `%LOCALAPPDATA%\UsageBarForClaude`
 
 ## Contributing
 

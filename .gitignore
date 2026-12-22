@@ -1,0 +1,18 @@
+# Build output
+build/
+*.app
+bin/
+obj/
+publish/
+out/
+
+# macOS
+.DS_Store
+._*
+
+# Editors
+.vscode/
+.idea/
+*.swp
+xcuserdata/
+.swiftpm/
