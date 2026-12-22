@@ -14,7 +14,6 @@
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4">
   <img alt="Swift" src="https://img.shields.io/badge/Swift-5-orange">
   <img alt="C#" src="https://img.shields.io/badge/C%23-.NET%208-512BD4">
-  <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-brightgreen">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue">
 </p>
 
@@ -23,19 +22,29 @@
 
 ---
 
-**Jump to:** [macOS](#what-it-shows) · [Windows](#windows)
+## Get it
 
-## What it shows
+| | Where it shows | How to install |
+|---|---|---|
+| **Windows 10 / 11** | In the taskbar, left of the clock | Run `UsageBarForClaude-Setup.exe` from [Releases](https://github.com/rustybinary/usage-bar-for-claude/releases) · [details](#install-on-windows) |
+| **macOS 13+** | In the menu bar | Build from source with one command · [details](#install-on-macos) |
+
+Both sign in to your Claude account once, refresh every 30 seconds, use the same colour
+bands, and never use up any of your usage.
+
+**Jump to:** [macOS](#what-it-shows-macos) · [Windows](#windows)
+
+## What it shows (macOS)
 
 ```
-◔ 5h 50%  7d 21%
+◎ 5h 50%  7d 21%
 ```
 
 - **◎** two rings that fill up as you use Claude: the **outer ring is the session**, the **inner ring is the week**, each in its colour band
 - **5h** the current session (the rolling 5-hour window)
 - **7d** the weekly limit across all models
 
-Each number is colour-coded right in the menu bar:
+Each number is colour-coded (the same bands are used on Windows):
 
 | Usage | Colour |
 |---|---|
@@ -158,7 +167,7 @@ once with `GET /api/organizations` and remembered.
 usage figures, like opening the Usage page does.
 
 > ⚠️ This endpoint is **not a documented or public API**. Anthropic can change or remove it at
-> any time, and the app will then show `–` until it is updated. Please review
+> any time, and the app will then show `–` (macOS) or "Can't refresh" (Windows) until it is updated. Please review
 > [Anthropic's Terms of Service](https://www.anthropic.com/legal/consumer-terms) and decide for
 > yourself whether to use it. Use at your own risk.
 
@@ -168,23 +177,25 @@ usage figures, like opening the Usage page does.
 - Your sign-in stays on your computer, in the app's own web data:
   - macOS: `~/Library/WebKit/io.github.rustybinary.usage-bar-for-claude`
   - Windows: `%LOCALAPPDATA%\UsageBarForClaude\WebView2`
-- The app remembers only your organisation ID (in its preferences) so it can skip a lookup.
-- **Sign Out** in the dropdown deletes the app's cookies and web data.
+- Besides that, the app remembers only your organisation ID (so it can skip a lookup) and, on
+  Windows, where you dragged the widget.
+- **Sign Out** (the dropdown on macOS, the right-click menu on Windows) deletes the app's
+  cookies and web data. Uninstalling on Windows removes them too.
 
 ## Settings
 
 Edit the constants at the top of [`Sources/App.swift`](Sources/App.swift) (macOS) or in
-[`windows/Settings.cs`](windows/Settings.cs) (Windows, same names in PascalCase) and build again:
+[`windows/Settings.cs`](windows/Settings.cs) (Windows) and build again:
 
-| Constant | Default | Meaning |
-|---|---|---|
-| `refreshInterval` | `30` | Seconds between refreshes |
-| `signedOutInterval` | `300` | Seconds between checks while signed out |
-| `greenUpTo` | `50` | Highest percentage shown in green |
-| `yellowUpTo` | `75` | Highest percentage shown in yellow |
-| `orangeUpTo` | `90` | Highest percentage shown in orange; above this is red |
+| macOS | Windows | Default | Meaning |
+|---|---|---|---|
+| `refreshInterval` | `RefreshSeconds` | `30` | Seconds between refreshes |
+| `signedOutInterval` | `SignedOutRefreshSeconds` | `300` | Seconds between checks while signed out |
+| `greenUpTo` | `GreenUpTo` | `50` | Highest percentage shown in green |
+| `yellowUpTo` | `YellowUpTo` | `75` | Highest percentage shown in yellow |
+| `orangeUpTo` | `OrangeUpTo` | `90` | Highest percentage shown in orange; above this is red |
 
-If the dropdown ever shows **"Last refresh failed: … HTTP 429"**, claude.ai is asking for
+If the dropdown or panel ever shows **"Last refresh failed: … HTTP 429"**, claude.ai is asking for
 fewer requests. Raise `refreshInterval`.
 
 ## Troubleshooting
@@ -196,7 +207,7 @@ fewer requests. Raise `refreshInterval`.
 | `…` for a long time | **Refresh Now**; if it persists, **Sign Out** and sign in again |
 | `xcrun: error` when building | Install the Command Line Tools: `xcode-select --install` |
 | "failed with error -600" at the end of the build | The app was still quitting; run `open ~/Applications/UsageBarForClaude.app` |
-| Windows: it covers part of the taskbar | Drag it to a free spot, or right-click → **Put it back next to the clock** |
+| Windows: it covers part of the taskbar | Drag it to a free spot, or right-click → **Reset position (next to the clock)** |
 | Windows: "Sign in to Claude" on the taskbar | Click it and sign in |
 | Windows: "Can't refresh" on the taskbar | Click it to see the error, then **Refresh** |
 | Windows: "Windows protected your PC" | **More info → Run anyway**, or build it yourself |
